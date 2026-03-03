@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowTrack &mdash; Daily Activity Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2300d4aa' d='M13 2L3 14h9l-1 8 10-12h-9l1-8z'/></svg>" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <span class="logo-text">FlowTrack</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-view="dashboard">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-view="tasks">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+          </svg>
+        </span>
+        <span class="nav-label">Tasks</span>
+        <span class="nav-badge" id="tasksBadge"></span>
+      </a>
+      <a href="#" class="nav-item" data-view="habits">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a10 10 0 110 20A10 10 0 0112 2z"/>
+            <path d="M12 6v6l4 2"/>
+          </svg>
+        </span>
+        <span class="nav-label">Habits</span>
+      </a>
+      <a href="#" class="nav-item" data-view="calendar">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+        </span>
+        <span class="nav-label">Calendar</span>
+      </a>
+      <a href="#" class="nav-item" data-view="pomodoro">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 6v6l4 2"/>
+          </svg>
+        </span>
+        <span class="nav-label">Pomodoro</span>
+      </a>
+      <a href="#" class="nav-item" data-view="insights">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 20V10M12 20V4M6 20v-6"/>
+          </svg>
+        </span>
+        <span class="nav-label">Insights</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="theme-toggle-wrap">
+        <span class="theme-icon">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="themeToggle" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenu" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+          </svg>
+        </button>
+        <div class="page-title-wrap">
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <p class="page-date" id="pageDate"></p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input type="text" class="search-input" id="globalSearch" placeholder="Search tasks…" />
+        </div>
+        <!-- Google Drive sync controls -->
+        <button class="drive-connect-btn" id="driveConnectBtn" title="Connect Google Drive">
+          <svg viewBox="0 0 87.3 78" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px">
+            <path d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3L28.35 50H0c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
+            <path d="M43.65 25L29.05 0c-1.35.8-2.5 1.9-3.3 3.3L1.2 45.5A9.06 9.06 0 000 50h28.35z" fill="#00ac47"/>
+            <path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59l5.9 10.85z" fill="#ea4335"/>
+            <path d="M43.65 25L58.25 0c-1.55 0-3.1.4-4.5 1.2L3.3 30.15c-1.4.8-2.5 1.95-3.3 3.3L15.6 58.5z" fill="#00832d"/>
+            <path d="M73.55 76.8L87.1 53.25c-.8-1.35-1.9-2.5-3.3-3.3L34.35 21.2A9.06 9.06 0 0029.05 0L43.65 25 73.55 76.8z" fill="#2684fc"/>
+            <path d="M59 50H28.35L13.75 76.8c1.4.8 2.95 1.2 4.5 1.2h50.25c1.55 0 3.1-.4 4.5-1.2z" fill="#ffba00"/>
+          </svg>
+          Connect Drive
+        </button>
+
+        <!-- Drive connected state -->
+        <div class="drive-connected-group" id="driveConnectedGroup" style="display:none">
+          <span class="drive-sync-status" id="driveSyncStatus" data-state="synced">☁ Synced</span>
+          <button class="icon-btn" id="driveForceSyncBtn" title="Sync now">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 4v6h6M23 20v-6h-6"/>
+              <path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="driveSettingsBtn" title="Drive settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="driveSignOutBtn" title="Disconnect Drive">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="topbar-divider"></div>
+
+        <button class="icon-btn" id="exportBtn" title="Export Data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+        </button>
+        <label class="icon-btn" title="Import Data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+          </svg>
+          <input type="file" id="importFile" accept=".json" style="display:none" />
+        </label>
+      </div>
+    </header>
+
+    <!-- ===== VIEWS ===== -->
+
+    <!-- DASHBOARD VIEW -->
+    <section class="view active" id="view-dashboard">
+      <div class="quote-banner" id="quoteBanner">
+        <span class="quote-icon">✦</span>
+        <p class="quote-text" id="quoteText">Loading inspiration…</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" data-accent="teal">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="statTasksTotal">0</span>
+            <span class="stat-label">Total Tasks</span>
+          </div>
+          <div class="stat-trend up" id="statTasksTrend"></div>
+        </div>
+        <div class="stat-card" data-accent="purple">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="statCompleted">0</span>
+            <span class="stat-label">Completed Today</span>
+          </div>
+        </div>
+        <div class="stat-card" data-accent="blue">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a10 10 0 110 20A10 10 0 0112 2z"/><path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="statHabits">0</span>
+            <span class="stat-label">Habits Today</span>
+          </div>
+        </div>
+        <div class="stat-card" data-accent="orange">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="statStreak">0</span>
+            <span class="stat-label">Day Streak</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="dash-panel">
+          <div class="panel-header">
+            <h3>Today's Progress</h3>
+            <span class="progress-pct" id="dashProgressPct">0%</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar"><div class="progress-fill" id="dashProgressFill" style="width:0%"></div></div>
+          </div>
+          <div class="task-preview-list" id="dashTaskList"></div>
+        </div>
+
+        <div class="dash-panel">
+          <div class="panel-header">
+            <h3>Habit Streaks</h3>
+          </div>
+          <div class="habit-streak-list" id="dashHabitList"></div>
+        </div>
+
+        <div class="dash-panel wide">
+          <div class="panel-header">
+            <h3>Weekly Overview</h3>
+          </div>
+          <canvas id="weeklyChartDash" height="110"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS VIEW -->
+    <section class="view" id="view-tasks">
+      <div class="view-toolbar">
+        <div class="filter-row">
+          <button class="filter-chip active" data-filter="all">All</button>
+          <button class="filter-chip" data-filter="pending">Pending</button>
+          <button class="filter-chip" data-filter="completed">Completed</button>
+          <button class="filter-chip" data-filter="high">🔴 High</button>
+          <button class="filter-chip" data-filter="medium">🟡 Medium</button>
+          <button class="filter-chip" data-filter="low">🟢 Low</button>
+        </div>
+        <div class="category-filter">
+          <select id="categoryFilter" class="select-input">
+            <option value="all">All Categories</option>
+            <option value="Work">Work</option>
+            <option value="Study">Study</option>
+            <option value="Personal">Personal</option>
+            <option value="Fitness">Fitness</option>
+            <option value="Finance">Finance</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tasks-layout">
+        <div class="tasks-list-wrap">
+          <div id="taskList" class="task-list"></div>
+          <div class="empty-state" id="taskEmpty" style="display:none">
+            <div class="empty-icon">📋</div>
+            <p>No tasks found. Add one below!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HABITS VIEW -->
+    <section class="view" id="view-habits">
+      <div class="habits-today">
+        <div class="panel-header">
+          <h3>Today's Habits</h3>
+          <div class="progress-pct" id="habitProgressPct">0%</div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="habitProgressFill" style="width:0%"></div></div>
+        </div>
+        <div id="habitList" class="habit-list"></div>
+        <div class="empty-state" id="habitEmpty" style="display:none">
+          <div class="empty-icon">🌱</div>
+          <p>No habits yet. Add one below!</p>
+        </div>
+      </div>
+
+      <div class="habits-stats">
+        <div class="panel-header"><h3>Streak Board</h3></div>
+        <div id="streakBoard" class="streak-board"></div>
+      </div>
+
+      <div class="habits-weekly">
+        <div class="panel-header"><h3>Weekly Habit Completion</h3></div>
+        <canvas id="habitWeeklyChart" height="140"></canvas>
+      </div>
+    </section>
+
+    <!-- CALENDAR VIEW -->
+    <section class="view" id="view-calendar">
+      <div class="calendar-layout">
+        <div class="calendar-main">
+          <div class="calendar-header">
+            <button class="cal-nav-btn" id="calPrev">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <h3 id="calMonthLabel"></h3>
+            <button class="cal-nav-btn" id="calNext">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="cal-weekdays">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="calendar-sidebar">
+          <div class="panel-header">
+            <h3 id="calSelectedLabel">Select a date</h3>
+          </div>
+          <div id="calDayTasks" class="cal-day-tasks">
+            <div class="empty-state"><div class="empty-icon">📅</div><p>Click a date to view tasks.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- POMODORO VIEW -->
+    <section class="view" id="view-pomodoro">
+      <div class="pomodoro-container">
+        <div class="pomodoro-card">
+          <div class="pomo-mode-tabs">
+            <button class="pomo-tab active" data-mode="work">Focus</button>
+            <button class="pomo-tab" data-mode="short">Short Break</button>
+            <button class="pomo-tab" data-mode="long">Long Break</button>
+          </div>
+          <div class="pomo-timer-wrap">
+            <svg class="pomo-ring" viewBox="0 0 200 200">
+              <circle class="pomo-ring-bg" cx="100" cy="100" r="88"/>
+              <circle class="pomo-ring-progress" id="pomoRingProgress" cx="100" cy="100" r="88"
+                stroke-dasharray="552.9" stroke-dashoffset="0"/>
+            </svg>
+            <div class="pomo-time" id="pomoTime">25:00</div>
+          </div>
+          <div class="pomo-controls">
+            <button class="pomo-btn secondary" id="pomoReset" title="Reset">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 4v6h6M23 20v-6h-6"/>
+                <path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/>
+              </svg>
+            </button>
+            <button class="pomo-btn primary" id="pomoStart">
+              <svg id="pomoPlayIcon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg id="pomoPauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            </button>
+            <button class="pomo-btn secondary" id="pomoSkip" title="Skip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 4l10 8-10 8V4zM19 5v14"/>
+              </svg>
+            </button>
+          </div>
+          <div class="pomo-sessions">
+            <span id="pomoSessionsLabel">Session 1 of 4</span>
+            <div class="pomo-dots" id="pomoDots"></div>
+          </div>
+          <div class="pomo-task-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"/>
+            </svg>
+            <span id="pomoCurrentTask">No task selected</span>
+          </div>
+        </div>
+
+        <div class="pomo-stats-wrap">
+          <div class="pomo-stat-card">
+            <span class="pomo-stat-val" id="pomoDayCount">0</span>
+            <span class="pomo-stat-lbl">Today</span>
+          </div>
+          <div class="pomo-stat-card">
+            <span class="pomo-stat-val" id="pomoWeekCount">0</span>
+            <span class="pomo-stat-lbl">This Week</span>
+          </div>
+          <div class="pomo-stat-card">
+            <span class="pomo-stat-val" id="pomoTotalCount">0</span>
+            <span class="pomo-stat-lbl">All Time</span>
+          </div>
+        </div>
+
+        <div class="pomo-settings-panel">
+          <h4>Timer Settings</h4>
+          <div class="pomo-setting-row">
+            <label>Focus (min)</label>
+            <input type="number" id="pomoWorkMin" class="pomo-setting-input" value="25" min="1" max="60"/>
+          </div>
+          <div class="pomo-setting-row">
+            <label>Short Break (min)</label>
+            <input type="number" id="pomoShortMin" class="pomo-setting-input" value="5" min="1" max="30"/>
+          </div>
+          <div class="pomo-setting-row">
+            <label>Long Break (min)</label>
+            <input type="number" id="pomoLongMin" class="pomo-setting-input" value="15" min="1" max="60"/>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSIGHTS VIEW -->
+    <section class="view" id="view-insights">
+      <div class="insights-grid">
+        <div class="insight-card wide">
+          <div class="panel-header"><h3>Task Completion — Last 7 Days</h3></div>
+          <canvas id="insightWeeklyChart" height="120"></canvas>
+        </div>
+        <div class="insight-card">
+          <div class="panel-header"><h3>Tasks by Category</h3></div>
+          <canvas id="insightCategoryChart" height="180"></canvas>
+        </div>
+        <div class="insight-card">
+          <div class="panel-header"><h3>Tasks by Priority</h3></div>
+          <canvas id="insightPriorityChart" height="180"></canvas>
+        </div>
+        <div class="insight-card wide">
+          <div class="panel-header"><h3>Habit Completion — Last 7 Days</h3></div>
+          <canvas id="insightHabitChart" height="120"></canvas>
+        </div>
+        <div class="insight-card">
+          <div class="panel-header"><h3>Pomodoro Sessions</h3></div>
+          <canvas id="insightPomodoroChart" height="180"></canvas>
+        </div>
+        <div class="insight-card">
+          <div class="panel-header"><h3>Weekly Score</h3></div>
+          <div class="weekly-score-display">
+            <div class="score-ring-wrap">
+              <svg viewBox="0 0 120 120" class="score-ring">
+                <circle cx="60" cy="60" r="50" class="score-ring-bg"/>
+                <circle cx="60" cy="60" r="50" class="score-ring-fill" id="weeklyScoreRing"
+                  stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+              </svg>
+              <div class="score-ring-text">
+                <span id="weeklyScoreVal">0</span>
+                <small>/ 100</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FLOATING ACTION BUTTON ===== -->
+  <div class="fab-wrap" id="fabWrap">
+    <div class="fab-menu" id="fabMenu">
+      <button class="fab-item" data-action="add-task">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+        </svg>
+        <span>Add Task</span>
+      </button>
+      <button class="fab-item" data-action="add-habit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2a10 10 0 110 20A10 10 0 0112 2z"/><path d="M12 6v6l4 2"/>
+        </svg>
+        <span>Add Habit</span>
+      </button>
+    </div>
+    <button class="fab" id="fabBtn" aria-label="Add">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ===== MODALS ===== -->
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="taskModalOverlay">
+    <div class="modal" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-header">
+        <h2 id="taskModalTitle">Add Task</h2>
+        <button class="modal-close" id="taskModalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="taskId" />
+        <div class="form-group">
+          <label class="form-label">Task Title <span class="required">*</span></label>
+          <input type="text" id="taskTitle" class="form-input" placeholder="What needs to be done?" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="taskDesc" class="form-input form-textarea" placeholder="Details (optional)…"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select id="taskPriority" class="form-input select-input">
+              <option value="low">🟢 Low</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select id="taskCategory" class="form-input select-input">
+              <option value="Work">Work</option>
+              <option value="Study">Study</option>
+              <option value="Personal" selected>Personal</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Finance">Finance</option>
+              <option value="Health">Health</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Due Date</label>
+          <input type="date" id="taskDueDate" class="form-input" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="taskModalCancel">Cancel</button>
+        <button class="btn btn-primary" id="taskModalSave">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Habit Modal -->
+  <div class="modal-overlay" id="habitModalOverlay">
+    <div class="modal" id="habitModal" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+      <div class="modal-header">
+        <h2 id="habitModalTitle">Add Habit</h2>
+        <button class="modal-close" id="habitModalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="habitId" />
+        <div class="form-group">
+          <label class="form-label">Habit Name <span class="required">*</span></label>
+          <input type="text" id="habitName" class="form-input" placeholder="e.g. Morning Meditation" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Icon / Emoji</label>
+            <input type="text" id="habitIcon" class="form-input" placeholder="🧘" maxlength="2" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select id="habitCategory" class="form-input select-input">
+              <option value="Mindfulness">Mindfulness</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Learning">Learning</option>
+              <option value="Nutrition">Nutrition</option>
+              <option value="Sleep">Sleep</option>
+              <option value="Social">Social</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target (times per day)</label>
+          <input type="number" id="habitTarget" class="form-input" value="1" min="1" max="20" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="habitModalCancel">Cancel</button>
+        <button class="btn btn-primary" id="habitModalSave">Save Habit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="confirmModalOverlay">
+    <div class="modal modal-sm" id="confirmModal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirm</h2>
+        <button class="modal-close" id="confirmClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage">Are you sure?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+        <button class="btn btn-danger" id="confirmOk">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- ===== GOOGLE DRIVE SETUP MODAL ===== -->
+  <div class="modal-overlay" id="driveSetupOverlay">
+    <div class="modal" id="driveSetupModal" role="dialog" aria-modal="true" aria-labelledby="driveSetupTitle">
+      <div class="modal-header">
+        <h2 id="driveSetupTitle">Connect Google Drive</h2>
+        <button class="modal-close" id="driveSetupClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="drive-setup-info">
+          <p>Your data will be saved to a private file in your Google Drive (<code>flowtrack-data.json</code>), invisible to other apps. It syncs automatically every time you make a change.</p>
+        </div>
+
+        <div class="drive-setup-steps">
+          <h4>One-time setup (2 minutes)</h4>
+          <ol class="setup-steps-list">
+            <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console ↗</a></li>
+            <li>Create a new project (or select an existing one)</li>
+            <li>Go to <strong>APIs &amp; Services → Library</strong> and enable <strong>Google Drive API</strong></li>
+            <li>Go to <strong>APIs &amp; Services → Credentials</strong> and click <strong>Create Credentials → OAuth client ID</strong></li>
+            <li>Choose <strong>Web application</strong>, then add your site URL to <strong>Authorised JavaScript origins</strong><br/>
+                <span class="setup-origin-hint" id="setupOriginHint"></span></li>
+            <li>Copy the <strong>Client ID</strong> and paste it below</li>
+          </ol>
+        </div>
+
+        <div class="form-group" style="margin-top:16px">
+          <label class="form-label">Google OAuth 2.0 Client ID</label>
+          <input type="text" id="driveClientIdInput" class="form-input" placeholder="xxxxxxxxxxxx.apps.googleusercontent.com" autocomplete="off" />
+          <p class="form-hint">Stored only in your browser. Never sent anywhere except Google's servers.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="driveSetupCancel">Cancel</button>
+        <button class="btn btn-primary" id="driveSetupSave">
+          <svg viewBox="0 0 87.3 78" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px">
+            <path d="M59 50H28.35L13.75 76.8c1.4.8 2.95 1.2 4.5 1.2h50.25c1.55 0 3.1-.4 4.5-1.2z" fill="#ffba00"/>
+            <path d="M43.65 25L29.05 0c-1.35.8-2.5 1.9-3.3 3.3L1.2 45.5A9.06 9.06 0 000 50h28.35z" fill="#00ac47"/>
+          </svg>
+          Connect &amp; Sign In
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="js/storage.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/quotes.js"></script>
+  <script src="js/gdrive.js"></script>
+  <script src="js/todo.js"></script>
+  <script src="js/habits.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/pomodoro.js"></script>
+  <script src="js/insights.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
